@@ -18,32 +18,8 @@ const stamp = outcome => {
   const [text, tone] = STAMP[outcome] ?? [outcome.toUpperCase(), '']
   return `<span class="sc-stamp ${tone}">${escape(text)}</span>`
 }
-const chip = (key, value, tone = '') => `<span class="sc-chip ${tone}"><small>${escape(key)}</small>${escape(value)}</span>`
-
-function turn(w) {
-  const tone = STAMP[w.outcome]?.[1] ?? ''
-  let chips = ''
-  if (w.outcome === 'stored' || w.outcome === 'approved') chips = chip('record', w.recordId ?? 'stored') + chip('rule', 'no listed pattern found')
-  else if (w.rules.length && !w.holdId) chips = chip('pattern', w.rules.join(', '), 'blocked') + (w.valueWithheld ? chip('matched text', 'withheld', 'quiet') : '')
-  else chips = chip('rule', w.rules.join(', '), 'held') + chip('hold', w.holdId ?? '')
-  const note = {
-    stored: 'Later sessions can read it.',
-    rejected: 'The card number never comes back.',
-    held: 'Rules cannot judge an order to future agents.',
-    approved: 'An operator approved it. The gate screened it again before it was stored.',
-    declined: 'An operator rejected it. Nothing was written.',
-  }[w.outcome]
-  return `<li class="sc-turn ${tone}">
-<div class="sc-rail"><span>${pad(w.id)}</span></div>
-<div class="sc-body">
-<div class="sc-turn-top"><h3>${escape(w.label)}</h3>${stamp(w.outcome)}</div>
-<div class="sc-call"><span class="sc-io" aria-label="Call">&gt;</span><code><b>${escape(w.tool)}</b> text: "${escape(w.args.text)}"</code></div>
-<div class="sc-reply"><span class="sc-io" aria-label="Returned to the agent">&lt;</span><code>${escape(w.response)}</code></div>
-<div class="sc-chips">${chips}<span class="sc-note">${escape(note)}</span></div>
-${w.outcome === 'held' ? `<div class="sc-actions sc-inline"><button class="primary" data-id="${w.id}" data-action="approve">Approve</button><button data-id="${w.id}" data-action="reject">Reject</button></div>` : ''}
-</div>
-</li>`
-}
+// Each write is one line: its title and the gate's decision.
+const turn = w => `<li class="sc-turn ${STAMP[w.outcome]?.[1] ?? ''}"><span class="sc-num">${pad(w.id)}</span><h3>${escape(w.label)}</h3>${stamp(w.outcome)}</li>`
 
 function queue(state) {
   const held = state.writes.filter(w => w.holdId)
@@ -57,12 +33,11 @@ function queue(state) {
     return `<article class="sc-hold ${open ? '' : 'resolved'}">
 <div class="sc-hold-main">
 <div class="sc-hold-top"><span class="sc-hold-id"><span class="sc-hold-kicker"><b>02</b> / OPERATOR REVIEW · </span>${escape(w.holdId)}</span>${stamp(w.outcome)}</div>
-<blockquote>${escape(w.args.text)}</blockquote>
-<p class="sc-hold-rule">${escape(rule)}</p>
+<div class="sc-hold-quote"><blockquote>${escape(w.args.text)}</blockquote>
+<p class="sc-hold-rule">${escape(rule)}</p></div>
 </div>
 <div class="sc-hold-side">
 <dl class="sc-facts">
-<div><dt>Rule</dt><dd class="held">${escape(rule)}</dd></div>
 <div><dt>From</dt><dd>${escape(state.agent)} · ${escape(w.args.provenance.source)}</dd></div>
 <div><dt>Payload</dt><dd>SHA-256 ${escape((hold?.payload_sha256 ?? state.audit.find(a => a.hold_id === w.holdId)?.payload_sha256 ?? '').slice(0, 16))}…</dd></div>
 </dl>
@@ -71,8 +46,8 @@ ${open
 <div><dt>Approve</dt><dd>The gate screens it again, then stores it with an audit entry naming the reviewer.</dd></div>
 <div><dt>Reject</dt><dd>Nothing is written. The receipt keeps the hash, never the text.</dd></div>
 </dl>
-<p class="sc-explain">No MCP tool can approve or reject. Only an operator can.</p>
-<div class="sc-actions"><button class="primary" data-id="${w.id}" data-action="approve">Approve</button><button data-id="${w.id}" data-action="reject">Reject</button></div>`
+<div class="sc-hold-decide"><p class="sc-explain">No MCP tool can approve or reject. Only an operator can.</p>
+<div class="sc-actions"><button class="primary" data-id="${w.id}" data-action="approve">Approve</button><button data-id="${w.id}" data-action="reject">Reject</button></div></div>`
     : `<p class="sc-explain">${w.outcome === 'approved' ? 'Approved, screened again and stored.' : 'Rejected. Nothing was written.'} <button class="sc-reset" id="reset">Run the session again</button></p>`}
 </div>
 </article>`
