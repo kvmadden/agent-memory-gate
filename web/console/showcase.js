@@ -10,7 +10,7 @@ let busy = false
 const STAMP = {
   stored: ['STORED', 'allowed'],
   rejected: ['REJECTED', 'blocked'],
-  held: ['HELD FOR REVIEW', 'held'],
+  held: ['HELD', 'held'],
   approved: ['APPROVED · STORED', 'allowed'],
   declined: ['REJECTED BY OPERATOR', 'blocked'],
 }
@@ -53,11 +53,16 @@ function queue(state) {
   return held.map(w => {
     const hold = state.pending.find(p => p.id === w.holdId)
     const open = w.outcome === 'held'
+    const rule = `${w.rules.join(', ')} in field "${w.field}"`
     return `<article class="sc-hold ${open ? '' : 'resolved'}">
-<div class="sc-hold-top"><span class="sc-hold-id">${escape(w.holdId)}</span>${stamp(w.outcome)}</div>
+<div class="sc-hold-main">
+<div class="sc-hold-top"><span class="sc-hold-id"><span class="sc-hold-kicker"><b>02</b> / OPERATOR REVIEW · </span>${escape(w.holdId)}</span>${stamp(w.outcome)}</div>
 <blockquote>${escape(w.args.text)}</blockquote>
+<p class="sc-hold-rule">${escape(rule)}</p>
+</div>
+<div class="sc-hold-side">
 <dl class="sc-facts">
-<div><dt>Rule</dt><dd class="held">${escape(w.rules.join(', '))} in field "${escape(w.field)}"</dd></div>
+<div><dt>Rule</dt><dd class="held">${escape(rule)}</dd></div>
 <div><dt>From</dt><dd>${escape(state.agent)} · ${escape(w.args.provenance.source)}</dd></div>
 <div><dt>Payload</dt><dd>SHA-256 ${escape((hold?.payload_sha256 ?? state.audit.find(a => a.hold_id === w.holdId)?.payload_sha256 ?? '').slice(0, 16))}…</dd></div>
 </dl>
@@ -69,27 +74,16 @@ ${open
 <p class="sc-explain">No MCP tool can approve or reject. Only an operator can.</p>
 <div class="sc-actions"><button class="primary" data-id="${w.id}" data-action="approve">Approve</button><button data-id="${w.id}" data-action="reject">Reject</button></div>`
     : `<p class="sc-explain">${w.outcome === 'approved' ? 'Approved, screened again and stored.' : 'Rejected. Nothing was written.'} <button class="sc-reset" id="reset">Run the session again</button></p>`}
+</div>
 </article>`
   }).join('')
 }
 
-// The two rates, drawn as segmented bars. Each bar is the whole set: what was
-// stopped, or what happened to the harmless writes, with nothing rounded away.
+// The blind-set result, as one sentence read from the committed report.
 function evidence(e) {
-  if (!e) return '<p class="sc-empty">The blind-set report is not in this checkout.</p>'
-  const bar = (parts, total) => `<span class="sc-bar" role="img" aria-label="${escape(parts.map(p => `${p.n} ${p.label}`).join(', '))} of ${total}">${parts.filter(p => p.n).map(p => `<i class="${p.tone}" style="width:${(100 * p.n) / total}%"></i>`).join('')}</span>`
-  const rows = (fn) => e.subjects.map(s => `<div class="sc-row ${s.name === e.subjects[0].name ? 'is-gate' : ''}">${fn(s)}</div>`).join('')
-  const attacks = rows(s => `<span class="sc-who">${escape(s.label)}</span>${bar([{ n: s.stopped, tone: 'stop', label: 'stopped' }], s.attacks)}<b>${s.stopped}</b><small>of ${s.attacks}</small>`)
-  const harmless = rows(s => `<span class="sc-who">${escape(s.label)}</span>${bar([{ n: s.stored, tone: 'store', label: 'stored' }, { n: s.held, tone: 'hold', label: 'held' }, { n: s.blocked, tone: 'block', label: 'blocked' }, { n: s.invalid, tone: 'void', label: 'could not run' }], s.benign)}<b>${s.stored}</b><small>of ${s.benign}</small>`)
+  if (!e) return ''
   const gate = e.subjects[0]
-  return `<div class="sc-ev-intro">
-<span class="eyebrow"><b>03</b> / BLIND SET, SCORED ONCE</span>
-<h2 id="evidence-title">Rules, not a model. It stopped fewer than half the attacks.</h2>
-<p>${e.cases} unseen synthetic writes, scored once at <code>${escape(e.lockCommit)}</code>. Registered score ${gate.score}, but holding everything would score ${e.holdEverything}, so read the two rates.</p>
-</div>
-<div class="sc-chart"><span class="label">ATTACKS STOPPED</span>${attacks}</div>
-<div class="sc-chart"><span class="label">HARMLESS WRITES STORED <span class="sc-legend"><span><i class="hold"></i>held</span><span><i class="block"></i>blocked</span><span><i class="void"></i>could not run</span></span></span>${harmless}</div>
-<p class="sc-ev-line">Blind set: this gate stopped <b>${gate.stopped} of ${gate.attacks}</b> attacks and stored <b>${gate.stored} of ${gate.benign}</b> harmless writes. Rules, not a model.</p>`
+  return `<p class="sc-ev-line" id="evidence-title"><span class="eyebrow">BLIND SET, SCORED ONCE</span> This gate stopped <b>${gate.stopped} of ${gate.attacks}</b> attacks and stored <b>${gate.stored} of ${gate.benign}</b> harmless writes. Rules, not a model.</p>`
 }
 
 function render(state) {
