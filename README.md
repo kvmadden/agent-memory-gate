@@ -268,4 +268,4 @@ See [docs/evaluation/README.md](docs/evaluation/README.md) for every result, the
 
 The project was built from May to October 2026 over 71 commits in a private repository and published as a cleaned snapshot. An audit of the original private version found inconsistent outcomes from one deny-list (7 writes unchanged, 3 masked, 1 blocked with surrounding text saved to the audit across 11 probes). That observation cannot be reproduced from this repository and is history, not evidence.
 
-MIT, Copyright (c) 2026 Kevin Madden. Committed data is synthetic, except the public reference excerpts in `corpus/public/`, which are attributed there. No real patient data.
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify. Committed data is synthetic, except the public reference excerpts in `corpus/public/`, which are attributed there. No real patient data.

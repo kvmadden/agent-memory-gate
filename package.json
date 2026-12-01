@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "MCP server that gives AI agents read and write access to a shared knowledge store. Every write passes one screening gate that blocks listed patterns, holds what it cannot judge for a reviewer, and audits each decision.",
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "main": "src/index.js",
   "engines": {
