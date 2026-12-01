@@ -33,3 +33,11 @@ The console imports the light palette documented in `theme.json`, with system fo
 After recording, `python3 scripts/console-gif.py` assembles the flow GIF from the five generated frame PNGs. This optional step requires Pillow. Individual frame PNGs are scratch capture output and need not be committed.
 
 Public corpus screenshots use the existing console palette in `theme.json`. Run the console and then `PLAYWRIGHT_MODULE=<installed Playwright ES module> node scripts/record-public-corpus.mjs` to reproduce light and dark captures at 1440x900, 430x932 and 390x844. The recorder verifies keyboard submission, 44-point controls, collection switching, no horizontal overflow, empty results and recovery from a failed search.
+
+## Write gate showcase
+
+`npm run console` also serves one screen at `/showcase`. A synthetic `support-agent` makes three `records.create` calls through a real MCP client against the real server and gate. The gate stores a schedule note, rejects a test card number and holds a note addressed to future agents. The rejected call returns the field and the pattern id, never the matched text. On a desktop window the held write is the one focal card, with the three writes as a strip above it, and the operator approves or rejects it from that card. The phone view keeps the same order: the strip, the held card and the one-line result. The one-line blind-set result reads the report in `eval/blind-2026-11/results/report.json`, so the figures on screen come from that file and nowhere else.
+
+- `showcase-1600x1000@2x.png`, `showcase-1440x900@2x.png` and `showcase-390x844@2x.png` are viewport captures at device scale 2, dark theme, with the hold still pending
+
+To reproduce, run `node scripts/capture-showcase.mjs`, with `PLAYWRIGHT_MODULE` set to an installed Playwright `index.mjs` if Playwright is not in this project. It starts the console on a free port, captures each size and fails if a page scrolls in either direction, if a scrolling region clips its content or if a button or link is smaller than 44 pixels.
