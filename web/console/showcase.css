@@ -77,20 +77,31 @@
   .sc-turn { min-height: 72px; border-top: 0; border-right: 1px solid var(--rule) }
   .sc-turn:last-child { border-right: 0 }
   .sc-num { margin: -8px 0 }
-  .sc-hold { grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr) }
-  .sc-hold-main { padding: 32px 48px }
-  .sc-hold-quote { margin: auto 0 }
+  .sc-turn { min-height: 88px }
+  .sc-turn h3 { font-size: 18px }
+  .sc-session .sc-head h2 { font-size: 18px }
+  .sc-main > .sc-evidence { padding: 24px }
+  .sc-ev-line { font-size: 18px }
+  .sc-ev-line .eyebrow { font-size: 14px }
+
+  /* The card: one centered column, fixed 32px gaps, no stretching */
+  .sc-hold { display: flex; flex-direction: column; justify-content: center; padding: 32px 48px }
+  .sc-hold-main, .sc-hold-side { width: min(1100px, 100%); margin: 0 auto; padding: 0; gap: 32px }
+  .sc-hold-quote { gap: 32px }
   .sc-hold-main blockquote { padding-left: 24px; font-size: 40px; line-height: 1.3 }
   .sc-hold-rule { padding-left: 28px; font-size: 17px }
-  .sc-hold-quote { display: flex; flex-direction: column; gap: 24px }
-  .sc-hold-side { justify-content: space-between; gap: 24px; padding: 32px 40px; border-top: 0; border-left: 1px solid var(--rule) }
+  .sc-hold-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--rule); border-left: 0; background: transparent }
+  .sc-hold .sc-facts > div, .sc-hold .sc-next > div { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .sc-hold .sc-next { padding-top: 0; border-top: 0 }
   .sc-hold-decide { display: flex; flex-direction: column; gap: 16px }
+  .sc-hold .sc-actions { grid-template-columns: minmax(0, 1fr) }
 }
 @media (min-width: 1100px) and (max-width: 1499px) {
   .sc-topbar .local { display: none }
   .sc-hold-main blockquote { font-size: 36px }
-  .sc-hold-main { padding: 32px 40px }
-  .sc-hold-side { padding: 32px }
+  .sc-turn { min-height: 80px }
+  .sc-turn h3 { font-size: 16px }
+  .sc-turn { gap: 12px }
 }
 
 /* Phone: the same order, condensed. The card keeps the note, the rule and
@@ -117,4 +128,14 @@
   .sc-main > .sc-evidence { padding: 12px 16px }
   .sc-ev-line { font-size: 15px }
   .sc-ev-line .eyebrow { display: block; margin: 0 0 4px }
+}
+
+/* Wide desktop: the card needs no more height, so the strip and the
+   blind-set line take the extra room instead of leaving bands in the card. */
+@media (min-width: 1500px) {
+  .sc-turn { min-height: 120px }
+  .sc-turn h3 { font-size: 20px }
+  .sc-session .sc-head h2 { font-size: 20px }
+  .sc-main > .sc-evidence { padding: 40px 24px }
+  .sc-ev-line { font-size: 20px }
 }

@@ -46,7 +46,7 @@ ${open
 <div><dt>Approve</dt><dd>The gate screens it again, then stores it with an audit entry naming the reviewer.</dd></div>
 <div><dt>Reject</dt><dd>Nothing is written. The receipt keeps the hash, never the text.</dd></div>
 </dl>
-<div class="sc-hold-decide"><p class="sc-explain">No MCP tool can approve or reject. Only an operator can.</p>
+<div class="sc-hold-decide"><p class="sc-explain">Only an operator can approve or reject.</p>
 <div class="sc-actions"><button class="primary" data-id="${w.id}" data-action="approve">Approve</button><button data-id="${w.id}" data-action="reject">Reject</button></div></div>`
     : `<p class="sc-explain">${w.outcome === 'approved' ? 'Approved, screened again and stored.' : 'Rejected. Nothing was written.'} <button class="sc-reset" id="reset">Run the session again</button></p>`}
 </div>
