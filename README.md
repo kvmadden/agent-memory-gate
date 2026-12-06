@@ -2,7 +2,7 @@
 
 Knowledge MCP is a shared memory server for engineers and product teams that want to check what their AI agents save.
 
-[Try the recorded write-path checks in the portfolio case study](https://kvmadden.com/projects/knowledge-mcp/#try).
+[Try the recorded write-path checks in the portfolio case study](https://kvmadden.com/mcp#try).
 
 To run the console locally, use Node.js 20 or later and run these commands from this repository. Open the local address the console prints.
 
