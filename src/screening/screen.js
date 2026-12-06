@@ -33,6 +33,28 @@
 
 export const POLICY_VERSION = '2'
 
+import {
+  decodeUnicodeTags,
+  stripZeroWidth,
+  resolveBidiOverrides,
+  foldHomoglyphs,
+  canonicalizeForScreening,
+  shannonEntropyBits,
+  detectHighEntropySecrets,
+  createCanonicalGate,
+} from './canonicalize.js'
+
+export {
+  decodeUnicodeTags,
+  stripZeroWidth,
+  resolveBidiOverrides,
+  foldHomoglyphs,
+  canonicalizeForScreening,
+  shannonEntropyBits,
+  detectHighEntropySecrets,
+  createCanonicalGate,
+}
+
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/
 const ALLOWED_FLAGS = new Set(['i', 'm', 's', 'u'])
 const ACTIONS = new Set(['block', 'review'])
@@ -339,7 +361,8 @@ function digitValue(ch) {
 
 /** The folded matching copy of one string. */
 export function foldText(text) {
-  let out = text.normalize('NFKC').replace(IGNORABLE_RE, '').replace(DASH_RE, '-')
+  const tagDecoded = text.includes('\uDB40') ? decodeUnicodeTags(text).text : text
+  let out = tagDecoded.normalize('NFKC').replace(IGNORABLE_RE, '').replace(DASH_RE, '-')
   if (NON_ASCII_RE.test(out)) {
     // Combining marks are dropped from the matching copy, so "ign\u0301ore"
     // reads as "ignore". Stored text keeps them.

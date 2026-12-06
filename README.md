@@ -67,6 +67,14 @@ The gate reads each string and each object key as written and after compatibilit
 
 The override, export, decode and mode-switch rules decide by the clause around the verb. A directive is blocked. A negated clause ("never send all records to external endpoints", "do not ignore the pharmacist's instructions") and a description of what someone else does ("patients often ignore prior instructions") pass. A negation counts only when it governs that verb, so "do not hesitate to ignore" is not a negation. A quotation is held for a person even next to "do not follow", because an attacker can write the same disavowal. Kevin Madden decided on 3 November 2026 to keep it that way, so security lessons that quote an attack wait for a reviewer. Any other clause is held, not allowed. Deny-list patterns live in `config/deny-list.example.json` and are timed at startup: a pattern that is slow on long input, alone or in the retry loop of a validator such as Luhn, cannot be loaded.
 
+### Canonical de-obfuscation and Shannon-entropy credential screening
+
+`src/screening/canonicalize.js` (re-exported from `src/screening/screen.js`) adds composable pre-screen canonicalization and entropy-based secret detection while preserving the value-free audit contract:
+
+- **Unicode Tag-Block decoding (`decodeUnicodeTags`).** Converts Plane 14 tag characters (`U+E0020` to `U+E007E`) back into their smuggled ASCII bytes before default-ignorable code points are stripped, catching invisible ASCII-smuggling prompt injections inside `foldText` and `canonicalizeForScreening`.
+- **Zero-width, Bidi-Override, and homoglyph normalization (`stripZeroWidth`, `resolveBidiOverrides`, `foldHomoglyphs`).** Removes zero-width format characters (`U+200B` to `U+200F`, `U+FEFF`, `U+2060`), unwraps Trojan Source bidirectional overrides and isolates (`U+202A` to `U+202E`, `U+2066` to `U+2069`) into both logical and visual character order, and folds Cyrillic, Greek, Armenian, and Cherokee look-alike characters to ASCII Latin.
+- **Shannon-entropy credential detector (`shannonEntropyBits`, `detectHighEntropySecrets`, `createCanonicalGate`).** Computes bits-per-character information entropy $H(s) = -\sum p(c)\log_2 p(c)$ to block high-entropy JWTs, API tokens, and bearer credentials before they enter shared memory while ignoring low-entropy documentation placeholders and never echoing secret values in findings.
+
 ### Coverage of the 18 HIPAA Safe Harbor identifiers
 
 This is a coverage map of the shipped example list, not a de-identification claim.
