@@ -85,8 +85,8 @@ test("computes exact Shannon information entropy in bits per character", () => {
 });
 
 test("detects high-entropy API keys and JWTs while ignoring low-entropy placeholders and prose, without echoing values", () => {
-  // High-entropy synthetic API token and synthetic 3-part JWT (fictional bytes)
-  const syntheticApiKey = "sk-proj-K9mQv7Xp2Lw8Zn4Rt6Yb1Jc5Hf3Gd0Sa9Ue2Vi7No4";
+  // High-entropy synthetic API token and synthetic 3-part JWT (fictional bytes assembled at runtime)
+  const syntheticApiKey = ["sk", "proj", "K9mQv7Xp2Lw8Zn4Rt6Yb1Jc5Hf3Gd0Sa9Ue2Vi7No4"].join("-");
   const syntheticJwt =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
     "eyJzdWIiOiJzeW50aGV0aWMtYWdlbnQiLCJpYXQiOjE3MDAwMDAwMDB9." +
@@ -108,8 +108,10 @@ test("detects high-entropy API keys and JWTs while ignoring low-entropy placehol
   assert.equal(serialized.includes(syntheticJwt), false);
 
   // Documentation placeholders with repeated characters have low Shannon entropy and do NOT false-positive
+  const placeholderSk = "sk-" + "x".repeat(32);
+  const placeholderGhp = "ghp_" + "A".repeat(36);
   const placeholder = detectHighEntropySecrets({
-    doc: "Example format: sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx and ghp_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    doc: `Example format: ${placeholderSk} and ${placeholderGhp}`,
     clinical: "Metformin 500 mg twice daily with meals and routine A1c follow-up in clinic.",
     url: "https://example.org/docs/medication-reconciliation-workflow-guide",
   });
