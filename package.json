@@ -6,6 +6,10 @@
   "license": "UNLICENSED",
   "private": true,
   "main": "src/index.js",
+  "bin": {
+    "knowledge-mcp": "./src/index.js",
+    "mcp-manifest-scan": "./bin/mcp-manifest-scan.mjs"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -39,6 +43,7 @@
   ],
   "files": [
     "src/",
+    "bin/",
     "web/",
     "config/",
     "data/",

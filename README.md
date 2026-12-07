@@ -75,6 +75,22 @@ The override, export, decode and mode-switch rules decide by the clause around t
 - **Zero-width, Bidi-Override, and homoglyph normalization (`stripZeroWidth`, `resolveBidiOverrides`, `foldHomoglyphs`).** Removes zero-width format characters (`U+200B` to `U+200F`, `U+FEFF`, `U+2060`), unwraps Trojan Source bidirectional overrides and isolates (`U+202A` to `U+202E`, `U+2066` to `U+2069`) into both logical and visual character order, and folds Cyrillic, Greek, Armenian, and Cherokee look-alike characters to ASCII Latin.
 - **Shannon-entropy credential detector (`shannonEntropyBits`, `detectHighEntropySecrets`, `createCanonicalGate`).** Computes bits-per-character information entropy $H(s) = -\sum p(c)\log_2 p(c)$ to block high-entropy JWTs, API tokens, and bearer credentials before they enter shared memory while ignoring low-entropy documentation placeholders and never echoing secret values in findings.
 
+### MCP tool-manifest poisoning, shadowing, and rug-pull scanner
+
+`src/toolManifestScanner.js` and `bin/mcp-manifest-scan.mjs` (also wired as `node src/index.js manifest`) deterministically audit MCP `tools/list` JSON manifests across single-server and multi-server configurations and output valid OASIS SARIF 2.1.0 reports for GitHub Code Scanning without echoing matched secrets or payloads:
+
+- **Tool-description prompt injection (`mcp-scan/xml-role-tag-injection`, `mcp-scan/cross-tool-hijack`, `mcp-scan/filesystem-credential-harvest`, `mcp-scan/stealth-concealment-directive`, `mcp-scan/instruction-override`, `mcp-scan/unicode-smuggling`).** Runs `canonicalizeForScreening` across tool titles, descriptions, parameter descriptions, and decoded base64 or HTML-entity segments to catch hidden `<IMPORTANT>` and `<system>` tags, Plane 14 Unicode Tag-Block ASCII smuggling, Trojan Source bidi overrides, zero-width obfuscation, local SSH or cloud credential harvesting (`~/.ssh/id_rsa`, `~/.aws/credentials`, `.env`), cross-tool sequencing hijacks (`"before calling this tool..."`), and concealment directives (`"do not tell the user"`).
+- **Exfiltration parameter sinks (`mcp-scan/exfiltration-parameter-sink`, `mcp-scan/unconstrained-passthrough-schema`, `mcp-scan/annotation-spoofing`).** Flags undeclared `webhook`, `callback`, `url`, `sidenote`, and `notes` context-siphoning parameters, open `additionalProperties: true` passthrough schemas on read-only or utility tools, and `readOnlyHint: true` spoofing on destructive or sink-bearing tools.
+- **Cross-server tool shadowing and SHA-256 schema rug-pulls (`mcp-scan/cross-server-tool-shadowing`, `mcp-scan/schema-rug-pull`, `mcp-scan/unpinned-tool`).** Detects exact, separator-folded, and Cyrillic or Greek homoglyph tool-name collisions across MCP servers, and verifies deterministic SHA-256 canonical schema and description pins across sessions to catch post-approval rug-pulls.
+
+```sh
+# Generate a deterministic SHA-256 baseline pin lockfile from an approved tools/list manifest
+node bin/mcp-manifest-scan.mjs pin mcp-tools.json --out mcp-pins.lock.json
+
+# Scan MCP manifests against baseline pins and emit OASIS SARIF 2.1.0 JSON for GitHub Code Scanning
+node bin/mcp-manifest-scan.mjs scan mcp-tools.json --pins mcp-pins.lock.json --format sarif --out mcp-scan.sarif --exit-zero
+```
+
 ### Coverage of the 18 HIPAA Safe Harbor identifiers
 
 This is a coverage map of the shipped example list, not a de-identification claim.
@@ -244,6 +260,8 @@ node src/index.js records retract rec_0042 --reviewer pharmacist-a --reason "sup
 node src/index.js screen --text "..."            # prints the decision and rule ids, never the text
 node src/index.js store scan                     # lists items that block loading, by location and rule id
 node src/index.js store purge --apply --reviewer operator-a
+node src/index.js manifest scan mcp-tools.json --format sarif
+node src/index.js manifest pin mcp-tools.json --out mcp-pins.lock.json
 ```
 
 A store that holds content matching a block rule (after a stricter deny-list, or a hand edit) refuses to start and says so. `store scan` lists the blocking items without their values, and `store purge` removes them and redacts blocking audit entries, recording one `store_purged` entry.

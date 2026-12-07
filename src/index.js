@@ -13,11 +13,14 @@ import { buildRuntime, buildServer, DEFAULT_SEED_PATH, RESOURCES, SERVER_INFO, T
 import { EXAMPLE_DENY_LIST_PATH, loadGate } from "./screening/load-deny-list.js";
 import { POLICY_VERSION } from "./screening/screen.js";
 import { purgeStore, scanStore } from "./store/maintenance.js";
+import { runCli as runManifestCli } from "../bin/mcp-manifest-scan.mjs";
 
 const USAGE = `Usage:
   node src/index.js                                   serve MCP over stdio
   node src/index.js --check                           print configuration and the load report, then exit
   node src/index.js screen --text "..." | --file F    print the screening verdict for a text (no values echoed)
+  node src/index.js manifest scan <paths...> [opts]   audit MCP tools/list manifests and emit SARIF 2.1.0
+  node src/index.js manifest pin <paths...> [opts]    compute SHA-256 canonical schema pins for MCP tools
   node src/index.js review list                       list held writes
   node src/index.js review show <hold-id>             print one held write, payload included, for the reviewer
   node src/index.js review approve <hold-id> --reviewer <label>
@@ -119,6 +122,13 @@ async function main(argv = process.argv.slice(2)) {
   if (command === "records" && sub === "retract") {
     const runtime = operatorRuntime(cfg);
     return print(runtime.review.retract(target, { reviewer: option(argv, "--reviewer"), reason: option(argv, "--reason") }));
+  }
+  if (command === "manifest") {
+    const out = runManifestCli(argv.slice(1));
+    if (out.stdout) process.stdout.write(out.stdout);
+    if (out.stderr) process.stderr.write(out.stderr);
+    process.exitCode = out.code;
+    return;
   }
   if (command === "store") {
     requireStore(cfg);
