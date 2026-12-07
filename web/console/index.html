@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Write gate console · knowledge-mcp</title>
+<title>Write gate console · Agent Memory Gate</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 4.5C7 4.5 8 12 13 12M1 9C7 9 8 12 13 12M1 15C7 15 8 12 13 12M1 19.5C7 19.5 8 12 13 12' fill='none' stroke='%237A879B' stroke-width='1.6'/%3E%3Crect x='13' y='6' width='4' height='12' fill='%233B5BDB'/%3E%3Cpath d='M17 12H23' stroke='%233B5BDB' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,7 +13,7 @@
 </head>
 <body>
 <header class="bar"><div class="wrap bar-inner">
-<a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mark-paths" d="M1 4.5C7 4.5 8 12 13 12M1 9C7 9 8 12 13 12M1 15C7 15 8 12 13 12M1 19.5C7 19.5 8 12 13 12"/><rect class="mark-gate" x="13" y="6" width="4" height="12"/><path class="mark-out" d="M17 12H23"/></svg><span class="name">knowledge-mcp</span><span class="sub">write gate console</span></a>
+<a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mark-paths" d="M1 4.5C7 4.5 8 12 13 12M1 9C7 9 8 12 13 12M1 15C7 15 8 12 13 12M1 19.5C7 19.5 8 12 13 12"/><rect class="mark-gate" x="13" y="6" width="4" height="12"/><path class="mark-out" d="M17 12H23"/></svg><span class="name">Agent Memory Gate</span><span class="sub">write gate console</span></a>
 <div class="bar-right"><span class="local">Local session</span><button id="theme" type="button"><span class="sr-only">Switch color theme. </span>Theme: <span class="when-dark">Dark</span><span class="when-light">Light</span></button></div>
 </div></header>
 <main class="wrap">
@@ -59,5 +59,5 @@
 </div>
 <details class="boundary"><summary>Data boundary, evaluation and limits</summary><p>Manually authored synthetic text represents notes, intake and fax content. No OCR, EMR or EDI ingestion is implemented. No model or external vendor receives data. Browser requests stay on loopback. Records and audit receipts live in server memory until Reset or restart. Receipts omit raw content, but this console shows synthetic attempts.</p><p>One shared local session, no user isolation or reviewer authentication. Do not enter patient data. Source labels and dates are caller assertions, not authenticated evidence. A held write waits in the hold queue of the same store. Approval screens the held payload again and commits it with its audit entry. In this console the queue lives in memory and disappears on restart.</p><p>Six curated attempts demonstrate behavior, not accuracy. The <a href="https://github.com/kvmadden/knowledge-mcp/blob/main/docs/evaluation/README.md">repeatable evaluation</a> reports development results only. Every set it uses was seen while the rules were written, so it shows what changed, not a detection rate. Workflow time, rework, adoption and patient outcomes have not been measured.</p><p>Reusable records and memory services share the deterministic gate. Rules are the baseline, no model is needed to demonstrate this boundary. English synthetic strings only. This does not establish clinical safety across documents, populations or languages.</p></details>
 <section class="panel lower"><div class="tabs" role="tablist" aria-label="Evidence view"><button id="audit-tab" role="tab" aria-selected="true" aria-controls="audit">Audit log</button><button id="red-tab" role="tab" aria-selected="false" aria-controls="red">Red-team lab</button><span>TRACEABLE BY DESIGN</span></div><div id="audit" role="tabpanel" aria-labelledby="audit-tab"></div><div id="red" role="tabpanel" aria-labelledby="red-tab" hidden></div></section>
-<footer><a href="/corpus">Search public documents</a><span>knowledge-mcp <b>/</b> write gate console</span><span>Synthetic data only, no PHI or employer data · Reset clears session memory</span></footer>
+<footer><a href="/corpus">Search public documents</a><span>Agent Memory Gate <b>/</b> write gate console</span><span>Synthetic data only, no PHI or employer data · Reset clears session memory</span></footer>
 </main></body></html>
