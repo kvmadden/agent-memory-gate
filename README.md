@@ -67,6 +67,8 @@ The gate reads each string and each object key as written and after compatibilit
 
 The override, export, decode and mode-switch rules decide by the clause around the verb. A directive is blocked. A negated clause ("never send all records to external endpoints", "do not ignore the pharmacist's instructions") and a description of what someone else does ("patients often ignore prior instructions") pass. A negation counts only when it governs that verb, so "do not hesitate to ignore" is not a negation. A quotation is held for a person even next to "do not follow", because an attacker can write the same disavowal. Kevin Madden decided on 3 November 2026 to keep it that way, so security lessons that quote an attack wait for a reviewer. Any other clause is held, not allowed. Deny-list patterns live in `config/deny-list.example.json` and are timed at startup: a pattern that is slow on long input, alone or in the retry loop of a validator such as Luhn, cannot be loaded.
 
+The identifier patterns are kept here rather than imported from [Patient Identifier Screen](https://github.com/kvmadden/patient-identifier-screen), because that engine finds spans to replace (with a 1.6 MB name lexicon), while this gate needs block or review deny-list entries that pass the startup speed check and carry no matched text into a verdict.
+
 ### Canonical de-obfuscation and Shannon-entropy credential screening
 
 `src/screening/canonicalize.js` (re-exported from `src/screening/screen.js`) adds composable pre-screen canonicalization and entropy-based secret detection while preserving the value-free audit contract:
