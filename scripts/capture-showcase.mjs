@@ -1,10 +1,10 @@
 // Captures the write gate showcase at three viewports, at device scale 2, into
 // docs/media/, each a viewport shot that must fit with no scrolling. It starts the console on a free loopback port, so the page shows
-// a real session through the real gate. Needs Playwright with Chromium already
-// installed: PLAYWRIGHT_MODULE may point to an installed copy.
+// a real session through the real gate. Playwright is a pinned dev dependency:
+// run `npm ci`, `npx playwright install chromium`, then `npm run capture:showcase`.
+import { chromium } from 'playwright'
 import { createConsoleServer } from '../web/console/server.js'
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const SHOTS = [
   { width: 1600, height: 1000, fullPage: false },
   { width: 1440, height: 900, fullPage: false },

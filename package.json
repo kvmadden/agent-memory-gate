@@ -27,7 +27,8 @@
     "eval:blind": "node eval/blind/run.mjs",
     "bench": "node scripts/bench.mjs",
     "console": "node web/console/server.js",
-    "corpus:check": "python3 corpus/public/fetch.py --check"
+    "corpus:check": "python3 corpus/public/fetch.py --check",
+    "capture:showcase": "node scripts/capture-showcase.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -50,5 +51,8 @@
     "README.md",
     "LICENSE",
     "corpus/public/"
-  ]
+  ],
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
 }

@@ -40,4 +40,12 @@ Public corpus screenshots use the existing console palette in `theme.json`. Run 
 
 - `showcase-1600x1000@2x.png`, `showcase-1440x900@2x.png` and `showcase-390x844@2x.png` are viewport captures at device scale 2, dark theme, with the hold still pending
 
-To reproduce, run `node scripts/capture-showcase.mjs`, with `PLAYWRIGHT_MODULE` set to an installed Playwright `index.mjs` if Playwright is not in this project. It starts the console on a free port, captures each size and fails if a page scrolls in either direction, if a scrolling region clips its content or if a button or link is smaller than 44 pixels.
+To reproduce from a clean clone:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run capture:showcase
+```
+
+`npm ci` installs the pinned `playwright` dev dependency from the lockfile, and the script imports that copy. It needs no `PLAYWRIGHT_MODULE`, `NODE_PATH` or sibling checkout. The script starts the console on a free port, captures each size and fails if a page scrolls in either direction, if a scrolling region clips its content or if a button or link is smaller than 44 pixels.
