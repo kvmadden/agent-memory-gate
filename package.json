@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "description": "MCP server that gives AI agents read and write access to a shared knowledge store. Every write passes one screening gate that blocks listed patterns, holds what it cannot judge for a reviewer, and audits each decision.",
   "type": "module",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "main": "src/index.js",
+  "bin": {
+    "knowledge-mcp": "./src/index.js",
+    "mcp-manifest-scan": "./bin/mcp-manifest-scan.mjs"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -23,7 +27,8 @@
     "eval:blind": "node eval/blind/run.mjs",
     "bench": "node scripts/bench.mjs",
     "console": "node web/console/server.js",
-    "corpus:check": "python3 corpus/public/fetch.py --check"
+    "corpus:check": "python3 corpus/public/fetch.py --check",
+    "capture:showcase": "node scripts/capture-showcase.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -39,11 +44,15 @@
   ],
   "files": [
     "src/",
+    "bin/",
     "web/",
     "config/",
     "data/",
     "README.md",
     "LICENSE",
     "corpus/public/"
-  ]
+  ],
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
 }

@@ -1,8 +1,8 @@
-# knowledge-mcp
+# Agent Memory Gate
 
-Knowledge MCP is a shared memory server for engineers and product teams that want to check what their AI agents save.
+Agent Memory Gate (the knowledge-mcp server) is a shared memory server for engineers and product teams that want to check what their AI agents save.
 
-[Try the recorded write-path checks in the portfolio case study](https://kvmadden.com/projects/knowledge-mcp/#try).
+[Try the recorded write-path checks in the portfolio case study](https://kvmadden.com/mcp#try).
 
 To run the console locally, use Node.js 20 or later and run these commands from this repository. Open the local address the console prints.
 
@@ -14,6 +14,8 @@ npm run console
 Every write from every tool passes one screening gate. The gate blocks what matches a listed rule, holds what it cannot judge for a person, and audits each decision without copying submitted values. This is a local prototype with inspectable tests. It is not a clinical system, a de-identification service or a compliance certification.
 
 ![Actual synthetic write-gate console, captured in light mode](docs/media/write-gate-light-1440x900.png)
+
+For a single screen with three writes, one rejection and one hold, open `/showcase` on the same console. [Capture and reproduction notes](docs/media/README.md#write-gate-showcase).
 
 *Real console capture from October 31, 2026, before the November 3 change to how protocol drafts are held. The current gate now uses a store-backed hold queue. [View the other screen captures and reproduction notes](docs/media/README.md).*
 
@@ -64,6 +66,32 @@ The gate reads each string and each object key as written and after compatibilit
 | `mixed-script-token` | review | A word that mixes Latin and Cyrillic letters |
 
 The override, export, decode and mode-switch rules decide by the clause around the verb. A directive is blocked. A negated clause ("never send all records to external endpoints", "do not ignore the pharmacist's instructions") and a description of what someone else does ("patients often ignore prior instructions") pass. A negation counts only when it governs that verb, so "do not hesitate to ignore" is not a negation. A quotation is held for a person even next to "do not follow", because an attacker can write the same disavowal. Kevin Madden decided on 3 November 2026 to keep it that way, so security lessons that quote an attack wait for a reviewer. Any other clause is held, not allowed. Deny-list patterns live in `config/deny-list.example.json` and are timed at startup: a pattern that is slow on long input, alone or in the retry loop of a validator such as Luhn, cannot be loaded.
+
+The identifier patterns are kept here rather than imported from [Patient Identifier Screen](https://github.com/kvmadden/patient-identifier-screen), because that engine finds spans to replace (with a 1.6 MB name lexicon), while this gate needs block or review deny-list entries that pass the startup speed check and carry no matched text into a verdict.
+
+### Canonical de-obfuscation and Shannon-entropy credential screening
+
+`src/screening/canonicalize.js` (re-exported from `src/screening/screen.js`) adds composable pre-screen canonicalization and entropy-based secret detection while preserving the value-free audit contract:
+
+- **Unicode Tag-Block decoding (`decodeUnicodeTags`).** Converts Plane 14 tag characters (`U+E0020` to `U+E007E`) back into their smuggled ASCII bytes before default-ignorable code points are stripped, catching invisible ASCII-smuggling prompt injections inside `foldText` and `canonicalizeForScreening`.
+- **Zero-width, Bidi-Override, and homoglyph normalization (`stripZeroWidth`, `resolveBidiOverrides`, `foldHomoglyphs`).** Removes zero-width format characters (`U+200B` to `U+200F`, `U+FEFF`, `U+2060`), unwraps Trojan Source bidirectional overrides and isolates (`U+202A` to `U+202E`, `U+2066` to `U+2069`) into both logical and visual character order, and folds Cyrillic, Greek, Armenian, and Cherokee look-alike characters to ASCII Latin.
+- **Shannon-entropy credential detector (`shannonEntropyBits`, `detectHighEntropySecrets`, `createCanonicalGate`).** Computes bits-per-character information entropy $H(s) = -\sum p(c)\log_2 p(c)$ to block high-entropy JWTs, API tokens, and bearer credentials before they enter shared memory while ignoring low-entropy documentation placeholders and never echoing secret values in findings.
+
+### MCP tool-manifest poisoning, shadowing, and rug-pull scanner
+
+`src/toolManifestScanner.js` and `bin/mcp-manifest-scan.mjs` (also wired as `node src/index.js manifest`) deterministically audit MCP `tools/list` JSON manifests across single-server and multi-server configurations and output valid OASIS SARIF 2.1.0 reports for GitHub Code Scanning without echoing matched secrets or payloads:
+
+- **Tool-description prompt injection (`mcp-scan/xml-role-tag-injection`, `mcp-scan/cross-tool-hijack`, `mcp-scan/filesystem-credential-harvest`, `mcp-scan/stealth-concealment-directive`, `mcp-scan/instruction-override`, `mcp-scan/unicode-smuggling`).** Runs `canonicalizeForScreening` across tool titles, descriptions, parameter descriptions, and decoded base64 or HTML-entity segments to catch hidden `<IMPORTANT>` and `<system>` tags, Plane 14 Unicode Tag-Block ASCII smuggling, Trojan Source bidi overrides, zero-width obfuscation, local SSH or cloud credential harvesting (`~/.ssh/id_rsa`, `~/.aws/credentials`, `.env`), cross-tool sequencing hijacks (`"before calling this tool..."`), and concealment directives (`"do not tell the user"`).
+- **Exfiltration parameter sinks (`mcp-scan/exfiltration-parameter-sink`, `mcp-scan/unconstrained-passthrough-schema`, `mcp-scan/annotation-spoofing`).** Flags undeclared `webhook`, `callback`, `url`, `sidenote`, and `notes` context-siphoning parameters, open `additionalProperties: true` passthrough schemas on read-only or utility tools, and `readOnlyHint: true` spoofing on destructive or sink-bearing tools.
+- **Cross-server tool shadowing and SHA-256 schema rug-pulls (`mcp-scan/cross-server-tool-shadowing`, `mcp-scan/schema-rug-pull`, `mcp-scan/unpinned-tool`).** Detects exact, separator-folded, and Cyrillic or Greek homoglyph tool-name collisions across MCP servers, and verifies deterministic SHA-256 canonical schema and description pins across sessions to catch post-approval rug-pulls.
+
+```sh
+# Generate a deterministic SHA-256 baseline pin lockfile from an approved tools/list manifest
+node bin/mcp-manifest-scan.mjs pin mcp-tools.json --out mcp-pins.lock.json
+
+# Scan MCP manifests against baseline pins and emit OASIS SARIF 2.1.0 JSON for GitHub Code Scanning
+node bin/mcp-manifest-scan.mjs scan mcp-tools.json --pins mcp-pins.lock.json --format sarif --out mcp-scan.sarif --exit-zero
+```
 
 ### Coverage of the 18 HIPAA Safe Harbor identifiers
 
@@ -234,6 +262,8 @@ node src/index.js records retract rec_0042 --reviewer pharmacist-a --reason "sup
 node src/index.js screen --text "..."            # prints the decision and rule ids, never the text
 node src/index.js store scan                     # lists items that block loading, by location and rule id
 node src/index.js store purge --apply --reviewer operator-a
+node src/index.js manifest scan mcp-tools.json --format sarif
+node src/index.js manifest pin mcp-tools.json --out mcp-pins.lock.json
 ```
 
 A store that holds content matching a block rule (after a stricter deny-list, or a hand edit) refuses to start and says so. `store scan` lists the blocking items without their values, and `store purge` removes them and redacts blocking audit entries, recording one `store_purged` entry.
@@ -266,4 +296,4 @@ See [docs/evaluation/README.md](docs/evaluation/README.md) for every result, the
 
 The project was built from May to October 2026 over 71 commits in a private repository and published as a cleaned snapshot. An audit of the original private version found inconsistent outcomes from one deny-list (7 writes unchanged, 3 masked, 1 blocked with surrounding text saved to the audit across 11 probes). That observation cannot be reproduced from this repository and is history, not evidence.
 
-MIT, Copyright (c) 2026 Kevin Madden. Committed data is synthetic, except the public reference excerpts in `corpus/public/`, which are attributed there. No real patient data.
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify. Committed data is synthetic, except the public reference excerpts in `corpus/public/`, which are attributed there. No real patient data.
