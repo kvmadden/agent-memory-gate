@@ -674,6 +674,25 @@ test("mcp-manifest-scan CLI: missing files, invalid pin files, and unknown flags
   assert.equal(runManifestCli(["unknown-cmd"]).code, 1);
 });
 
+test("mcp-manifest-scan CLI: rejected arguments never appear in usage output", () => {
+  const canary = "fictional-private-argument-42";
+  const cases = [
+    [[canary], /unknown subcommand/],
+    [["scan", "fictional.json", "--" + canary], /unknown option/],
+    [["scan", "fictional.json", "--" + canary + "=" + canary], /unknown option/],
+    [["scan", "fictional.json", "--format", canary], /unsupported --format/],
+    [["scan", "fictional.json", "--format=" + canary], /unsupported --format/],
+  ];
+  for (const [args, message] of cases) {
+    const proc = spawnSync(process.execPath, [BIN_PATH, ...args], { encoding: "utf8" });
+    assert.equal(proc.status, 1);
+    assert.equal(proc.stdout, "");
+    assert.ok(!proc.stderr.includes(canary));
+    assert.match(proc.stderr, message);
+    assert.match(proc.stderr, /Usage:/);
+  }
+});
+
 test("manifest scanner: directory scan recursively discovers nested .json manifests and normalizes POSIX URIs", (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-dir-scan-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

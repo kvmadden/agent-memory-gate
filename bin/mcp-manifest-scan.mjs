@@ -31,7 +31,7 @@ function parseArgs(argv) {
   }
   const sub = argv[0];
   if (sub !== "scan" && sub !== "pin") {
-    return { error: `unknown subcommand "${sub}"` };
+    return { error: "unknown subcommand" };
   }
   const opts = {
     sub,
@@ -69,7 +69,7 @@ function parseArgs(argv) {
       else if (arg === "--base-dir") opts.baseDir = val;
       else if (arg === "--out") opts.outPath = val;
     } else if (arg.startsWith("--")) {
-      return { error: `unknown option "${arg}"` };
+      return { error: "unknown option" };
     } else {
       opts.targets.push(arg);
     }
@@ -79,7 +79,7 @@ function parseArgs(argv) {
     return { error: `${sub} requires at least one manifest path` };
   }
   if (sub === "scan" && !["sarif", "json", "text"].includes(opts.format)) {
-    return { error: `unsupported --format "${opts.format}" (expected sarif, json, or text)` };
+    return { error: "unsupported --format (expected sarif, json, or text)" };
   }
   return opts;
 }
