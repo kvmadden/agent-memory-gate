@@ -1,23 +1,35 @@
-// Captures the write gate showcase at three viewports, at device scale 2, into
-// docs/media/, each a viewport shot that must fit with no scrolling. It starts the console on a free loopback port, so the page shows
-// a real session through the real gate. Playwright is a pinned dev dependency:
+// Captures the write gate showcase at device scale 2, each a viewport shot that
+// must fit with no scrolling. It starts the console on a free loopback port, so
+// the page shows a real session through the real gate. Playwright is the pinned
+// dev dependency in package.json, resolved from this repo's node_modules only:
 // run `npm ci`, `npx playwright install chromium`, then `npm run capture:showcase`.
+// Pass `-- --out <dir>` to write somewhere other than docs/media/ and
+// `-- --size <width>x<height>` (repeatable) to replace the default sizes.
+import { readFileSync } from 'node:fs'
+import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
 import { chromium } from 'playwright'
 import { createConsoleServer } from '../web/console/server.js'
+import { imageFailures, layoutFailures, parseArgs, shotName } from './showcase-checks.mjs'
 
-const SHOTS = [
-  { width: 1600, height: 1000, fullPage: false },
-  { width: 1440, height: 900, fullPage: false },
-  { width: 390, height: 844, fullPage: false },
-]
+let options
+try {
+  options = parseArgs(process.argv.slice(2))
+} catch (err) {
+  console.error(err.message)
+  process.exit(2)
+}
+await mkdir(options.out, { recursive: true })
 
 const server = createConsoleServer()
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const origin = `http://127.0.0.1:${server.address().port}`
-const browser = await chromium.launch()
 const failures = []
+let browser
 try {
-  for (const { width, height, fullPage } of SHOTS) {
+  browser = await chromium.launch()
+  for (const size of options.sizes) {
+    const { width, height } = size
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, reducedMotion: 'reduce', colorScheme: 'dark' })
     await page.goto(`${origin}/showcase`)
     await page.evaluate(() => fetch('/api/showcase/reset', { method: 'POST' }))
@@ -36,20 +48,20 @@ try {
       }).map(el => el.textContent.trim())
       return { scrollWidth: doc.scrollWidth, innerWidth, scrollHeight: doc.scrollHeight, innerHeight, clipped, small }
     })
-    const name = `showcase-${width}x${height}@2x.png`
-    await page.screenshot({ path: new URL(`../docs/media/${name}`, import.meta.url).pathname, fullPage })
-    console.log(name, JSON.stringify(metrics))
-    if (metrics.scrollWidth > metrics.innerWidth) failures.push(`${name}: scrollWidth ${metrics.scrollWidth} > innerWidth ${metrics.innerWidth}`)
-    if (metrics.scrollHeight > metrics.innerHeight) failures.push(`${name}: page scrolls vertically (${metrics.scrollHeight} > ${metrics.innerHeight})`)
-    if (metrics.clipped.length) failures.push(`${name}: clipped content in ${metrics.clipped.join(', ')}`)
-    if (metrics.small.length) failures.push(`${name}: targets under 44px: ${metrics.small.join(', ')}`)
+    const name = shotName(size)
+    const file = path.join(options.out, name)
+    await page.screenshot({ path: file, fullPage: false })
+    const bytes = readFileSync(file)
+    console.log(name, bytes.length, 'bytes', JSON.stringify(metrics))
+    failures.push(...layoutFailures(name, metrics), ...imageFailures(name, bytes, size))
     await page.close()
   }
 } finally {
-  await browser.close()
+  await browser?.close()
   await new Promise(resolve => server.close(resolve))
 }
 if (failures.length) {
   console.error(failures.join('\n'))
   process.exit(1)
 }
+console.log(`ok: ${options.sizes.length} images in ${options.out}`)
