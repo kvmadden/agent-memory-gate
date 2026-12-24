@@ -48,4 +48,20 @@ npx playwright install chromium
 npm run capture:showcase
 ```
 
-`npm ci` installs the pinned `playwright` dev dependency from the lockfile, and the script imports that copy. It needs no `PLAYWRIGHT_MODULE`, `NODE_PATH` or sibling checkout. The script starts the console on a free port, captures each size and fails if a page scrolls in either direction, if a scrolling region clips its content or if a button or link is smaller than 44 pixels.
+`npm ci` installs the exact pinned `playwright` dev dependency from the lockfile, and the script imports that copy from this repo's `node_modules`. It needs no `PLAYWRIGHT_MODULE`, `NODE_PATH` or sibling checkout. The one browser prerequisite is the Chromium build that matches the pinned version, which `npx playwright install chromium` downloads once into the Playwright cache. On a fresh Linux machine, run `npx playwright install --with-deps chromium` instead to add the system libraries it needs.
+
+The script starts the console on a free port, captures each size and exits 1 if a page scrolls in either direction, if a scrolling region clips its content, if a button or link is smaller than 44 pixels, or if a saved image is empty or not a PNG at device scale 2.
+
+To check the capture without touching the committed images, write to a temporary folder:
+
+```sh
+npm run capture:showcase -- --out "$(mktemp -d)"
+```
+
+To see the no-scroll check fail, pass a viewport the page does not fit. Each `--size` replaces the default sizes:
+
+```sh
+npm run capture:showcase -- --out "$(mktemp -d)" --size 390x400
+```
+
+That run prints `page scrolls vertically` and exits 1. `test/capture-showcase.test.js` covers the pin, the import and the checks without a browser, so `npm test` runs it in CI.
