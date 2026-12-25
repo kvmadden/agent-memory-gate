@@ -38,3 +38,19 @@ jobs:
         run: npm run -s examples
       - name: Benchmark (informational)
         run: npm run -s bench
+
+  showcase:
+    name: showcase-fit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Showcase fits one screen at 1600x1000, 1440x900 and 390x844
+        run: npm run capture:showcase -- --out "$RUNNER_TEMP/showcase"
