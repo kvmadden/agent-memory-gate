@@ -104,6 +104,43 @@
   .sc-turn { gap: 12px }
 }
 
+/* Keep the brand and controls on the first line. Give the description
+   and the synthetic-session label a separate row at tablet widths. */
+@media (700px <= width < 1100px) {
+  .showcase { --pad: 16px; --gap: 12px; min-height: 100dvh; display: flex; flex-direction: column }
+  .sc-topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; padding-block: 4px 8px }
+  .sc-topbar .bar-right { display: contents }
+  .sc-claim { grid-row: 2; text-align: left; white-space: normal }
+  .sc-topbar .local { grid-row: 2; grid-column: 2 / -1; justify-self: end }
+  .sc-main { flex: 1 1 auto }
+  .sc-session .sc-head > div { display: flex; align-items: center; gap: 16px }
+  .sc-hold-main, .sc-hold-side { justify-content: center }
+  .sc-hold-decide { display: grid; gap: 12px }
+}
+
+/* On shorter tablets the note sits beside the decision. */
+@media (700px <= width < 1100px) and (height < 1000px) {
+  .showcase { --gap: 8px }
+  .sc-session .sc-head { padding: 8px 16px }
+  .sc-turn { min-height: 44px }
+  .sc-hold { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
+  .sc-hold-main, .sc-hold-side { padding: 12px; gap: 8px }
+  .sc-hold-side { border-top: 0; border-left: 1px solid var(--rule) }
+  .sc-facts, .sc-next, .sc-hold-decide { gap: 8px }
+  .sc-facts > div, .sc-next > div { grid-template-columns: 72px minmax(0, 1fr); gap: 8px }
+  .sc-next { padding-top: 8px }
+  .sc-main > .sc-evidence { padding: 8px 16px }
+}
+
+/* Leave room for the whole review card where the desktop layout begins. */
+@media (min-width: 1100px) and (height < 880px) {
+  .showcase { height: auto; min-height: 100dvh; overflow: visible }
+  .sc-hold { padding-block: 12px }
+  .sc-hold-main, .sc-hold-quote { gap: 16px }
+  .sc-hold-side { padding-top: 16px; margin-top: 16px }
+  .sc-main > .sc-evidence { padding-block: 12px }
+}
+
 /* Phone: the same order, condensed. The card keeps the note, the rule and
    the buttons. */
 @media (max-width: 699px) {

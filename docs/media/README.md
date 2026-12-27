@@ -58,6 +58,12 @@ To check the capture without touching the committed images, write to a temporary
 npm run capture:showcase -- --out "$(mktemp -d)"
 ```
 
+For light mode, the script clicks the console's Theme button and checks the saved choice after reloading. It verifies the rendered color scheme and checks for text overflowing the header even when the page fits. Light captures use `showcase-light-<width>x<height>@2x.png` so the dark files stay intact.
+
+```sh
+npm run capture:showcase -- --theme light --out "$(mktemp -d)" --size 1440x900 --size 390x844 --size 768x1024
+```
+
 To see the no-scroll check fail, pass a viewport the page does not fit. Each `--size` replaces the default sizes:
 
 ```sh

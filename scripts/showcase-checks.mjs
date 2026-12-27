@@ -10,18 +10,22 @@ export const DEFAULT_SIZES = [
   { width: 390, height: 844 },
 ]
 
-const USAGE = 'usage: capture-showcase.mjs [--out <dir>] [--size <width>x<height>]...  (each side 200 to 4000)'
+const USAGE = 'usage: capture-showcase.mjs [--out <dir>] [--theme dark|light] [--size <width>x<height>]...  (each side 200 to 4000)'
 
 // --out writes the images somewhere other than docs/media/, for a proof run that
 // must not touch the committed images. Each --size replaces the default sizes.
 export function parseArgs(argv) {
   let out = DEFAULT_OUT
+  let theme = 'dark'
   const sizes = []
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     const value = argv[i + 1]
     if (arg === '--out' && value && !value.startsWith('--')) {
       out = path.resolve(value)
+      i++
+    } else if (arg === '--theme' && (value === 'dark' || value === 'light')) {
+      theme = value
       i++
     } else if (arg === '--size' && /^\d{3,4}x\d{3,4}$/.test(value ?? '')) {
       const [width, height] = value.split('x').map(Number)
@@ -32,16 +36,18 @@ export function parseArgs(argv) {
       throw new Error(USAGE)
     }
   }
-  return { out, sizes: sizes.length ? sizes : DEFAULT_SIZES }
+  return { out, sizes: sizes.length ? sizes : DEFAULT_SIZES, theme }
 }
 
-export function shotName({ width, height }) {
-  return `showcase-${width}x${height}@2x.png`
+export function shotName({ width, height, theme }) {
+  return `showcase-${theme === 'light' ? 'light-' : ''}${width}x${height}@2x.png`
 }
 
 // Every capture is a viewport shot that must fit with no scrolling.
-export function layoutFailures(name, m) {
+export function layoutFailures(name, m, theme = 'dark') {
   const failures = []
+  if (m.theme !== theme || m.scheme !== theme) failures.push(`${name}: expected ${theme} theme, got ${m.theme} with color-scheme ${m.scheme}`)
+  if (m.headerOverflow.length) failures.push(`${name}: header content overflows in ${m.headerOverflow.join(', ')}`)
   if (m.scrollWidth > m.innerWidth) failures.push(`${name}: page scrolls sideways (${m.scrollWidth} > ${m.innerWidth})`)
   if (m.scrollHeight > m.innerHeight) failures.push(`${name}: page scrolls vertically (${m.scrollHeight} > ${m.innerHeight})`)
   if (m.clipped.length) failures.push(`${name}: clipped content in ${m.clipped.join(', ')}`)

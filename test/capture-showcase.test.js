@@ -47,10 +47,18 @@ test('bad arguments exit 2 before starting a server or a browser', () => {
   }
 })
 
-const fits = { scrollWidth: 390, innerWidth: 390, scrollHeight: 844, innerHeight: 844, clipped: [], small: [] }
+const fits = { scrollWidth: 390, innerWidth: 390, scrollHeight: 844, innerHeight: 844, clipped: [], small: [], headerOverflow: [], theme: 'dark', scheme: 'dark' }
 
 test('layout check passes a page that fits the viewport', () => {
   assert.deepEqual(layoutFailures('x.png', fits), [])
+})
+
+test('a fitting page still fails on header overflow or the wrong rendered theme', () => {
+  const light = { ...fits, theme: 'light', scheme: 'light' }
+  assert.deepEqual(layoutFailures('x.png', light, 'light'), [])
+  assert.match(layoutFailures('x.png', { ...fits, headerOverflow: ['sc-claim'] }).join(), /header.*sc-claim/)
+  assert.match(layoutFailures('x.png', fits, 'light').join(), /expected light/)
+  assert.match(layoutFailures('x.png', { ...light, scheme: 'dark' }, 'light').join(), /expected light/)
 })
 
 test('layout check fails on vertical or sideways viewport overflow', () => {
@@ -77,7 +85,7 @@ test('image check needs a nonempty PNG at device scale 2', () => {
 })
 
 test('arguments choose the output folder and sizes, defaults stay on docs/media', () => {
-  assert.deepEqual(parseArgs([]), { out: DEFAULT_OUT, sizes: DEFAULT_SIZES })
+  assert.deepEqual(parseArgs([]), { out: DEFAULT_OUT, sizes: DEFAULT_SIZES, theme: 'dark' })
   assert.ok(DEFAULT_OUT.replaceAll('\\', '/').endsWith('/docs/media/'))
   const opts = parseArgs(['--out', 'proof', '--size', '390x500', '--size', '800x600'])
   assert.equal(opts.out, path.resolve('proof'))
@@ -87,4 +95,14 @@ test('arguments choose the output folder and sizes, defaults stay on docs/media'
   for (const bad of [['--out'], ['--out', '--size'], ['--size', '390'], ['--size', 'axb'], ['--size', '000x000'], ['--size', '9999x9999'], ['--size', '100x844'], ['--full-page']]) {
     assert.throws(() => parseArgs(bad), /usage/)
   }
+})
+
+test('light captures have distinct names and retain custom viewport sizes', () => {
+  const { theme, sizes } = parseArgs(['--theme', 'light', '--size', '768x1024'])
+  assert.equal(theme, 'light')
+  assert.deepEqual(sizes, [{ width: 768, height: 1024 }])
+  assert.equal(shotName({ ...sizes[0], theme }), 'showcase-light-768x1024@2x.png')
+  assert.equal(shotName({ ...sizes[0], theme: 'dark' }), 'showcase-768x1024@2x.png')
+  assert.throws(() => parseArgs(['--theme']), /usage/)
+  assert.throws(() => parseArgs(['--theme', 'auto']), /usage/)
 })
