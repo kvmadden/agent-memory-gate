@@ -123,8 +123,8 @@
   .showcase { --gap: 8px }
   .sc-session .sc-head { padding: 8px 16px }
   .sc-turn { min-height: 44px }
-  .sc-hold { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
-  .sc-hold-main, .sc-hold-side { padding: 12px; gap: 8px }
+  .sc-hold { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) }
+  .sc-hold-main, .sc-hold-side { padding: 12px 8px; gap: 8px }
   .sc-hold-side { border-top: 0; border-left: 1px solid var(--rule) }
   .sc-facts, .sc-next, .sc-hold-decide { gap: 8px }
   .sc-facts > div, .sc-next > div { grid-template-columns: 72px minmax(0, 1fr); gap: 8px }
